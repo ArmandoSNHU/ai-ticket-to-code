@@ -1,0 +1,6 @@
+# No external dependencies required.
+# Standard library only: urllib, json, threading, pathlib, argparse, re, uuid
+#
+# Runtime dependency (not pip-installable):
+#   Ollama — https://ollama.ai
+#   Models: qwen3:8b, mistral, llama3.2:1b

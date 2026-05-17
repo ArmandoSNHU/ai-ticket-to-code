@@ -1,0 +1,35 @@
+Title: Add sliding window rate limiting to FastAPI REST API
+
+Description:
+We need to protect our REST API endpoints from abuse and brute-force attacks.
+
+Implement a rate limiting middleware/decorator with the following requirements:
+
+Core behavior:
+- Limit requests per IP address (default: 100 requests per 15-minute window)
+- Use a sliding window algorithm (not fixed window — must be accurate at boundaries)
+- Return HTTP 429 Too Many Requests when limit is exceeded
+- Include Retry-After header in the 429 response (seconds until window resets)
+
+Configuration:
+- Allow different limits per endpoint via decorator: @rate_limit(max_req=10, window_sec=60)
+- Load trusted/whitelisted IPs from config — these bypass all rate limits
+- All limits configurable via environment variables
+
+Implementation constraints:
+- Built for FastAPI (Python 3.11+)
+- In-memory storage (dict) — no Redis dependency required
+- Must add less than 1ms overhead per request (critical — high traffic API)
+- Thread-safe (concurrent requests from same IP must be handled correctly)
+
+Logging:
+- Log rate limit violations: IP address, endpoint, timestamp, request count
+
+Acceptance criteria:
+- 100 req/15min limit per IP enforced correctly
+- Sliding window is accurate (not just bucket-based)
+- 429 response includes correct Retry-After value
+- Whitelisted IPs are never blocked
+- Per-endpoint limits work independently
+- All limits are configurable without code changes
+- Concurrent requests from same IP don't cause race conditions
